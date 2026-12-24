@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swagatham Expo | CCTV Footfall Dashboard Integration</title>
+    <style>
+        /* --- CSS STYLES --- */
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-blue: #3b82f6;
+            --border-color: #334155;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .dashboard-container {
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        h1 { margin: 0; font-size: 1.5rem; color: var(--accent-green); }
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            background: #334155;
+            color: var(--text-muted);
+        }
+        .status-badge.live { background: rgba(16, 185, 129, 0.2); color: var(--accent-green); border: 1px solid var(--accent-green); }
+        .status-badge.error { background: rgba(239, 68, 68, 0.2); color: var(--accent-red); border: 1px solid var(--accent-red); }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .metric-card h3 { margin: 0 0 10px 0; color: var(--text-muted); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; }
+        .metric-value { font-size: 3rem; font-weight: bold; margin: 0; }
+        .val-enter { color: var(--accent-green); }
+        .val-leave { color: var(--accent-red); }
+        .val-inside { color: var(--accent-blue); }
+
+        /* Activity Log */
+        .activity-section {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; }
+        tr:last-child td { border-bottom: none; }
+        
+        .tag { padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
+        .tag-enter { background: rgba(16, 185, 129, 0.2); color: var(--accent-green); }
+        .tag-leave { background: rgba(239, 68, 68, 0.2); color: var(--accent-red); }
+
+        .refresh-btn {
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .refresh-btn:hover { opacity: 0.9; }
+        
+        .last-updated { font-size: 0.8rem; color: var(--text-muted); margin-top: 10px; text-align: right; }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <header>
+            <h1>📹 Swagatham Expo | CCTV Footfall Monitor</h1>
+            <div id="connection-status" class="status-badge">Connecting...</div>
+        </header>
+
+        <!-- Live Metrics -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <h3>Total Entered</h3>
+                <p class="metric-value val-enter" id="val-entered">--</p>
+            </div>
+            <div class="metric-card">
+                <h3>Total Left</h3>
+                <p class="metric-value val-leave" id="val-left">--</p>
+            </div>
+            <div class="metric-card">
+                <h3>Currently Inside</h3>
+                <p class="metric-value val-inside" id="val-inside">--</p>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="activity-section">
+            <div class="activity-header">
+    <h3 style="margin:0;">Recent Gate Activity</h3>
+    <div style="display:flex; gap:10px;">
+        <button class="refresh-btn" style="background:#ef4444;" onclick="resetCounts()">🗑️ Reset Counts</button>
+        <button class="refresh-btn" onclick="fetchData()">↻ Refresh Now</button>
+    </div>
+</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Action</th>
+                        <th>Track ID</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody id="activity-log">
+                    <tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Waiting for data...</td></tr>
+                </tbody>
+            </table>
+            <div class="last-updated" id="last-updated">Last updated: Never</div>
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIGURATION ---
+        const API_BASE_URL = 'https://offset-spelling-fluid-caribbean.trycloudflare.com';
+        const API_KEY = 'VedaanCounter2027_SecureKey';
+        const CLIENT_NAME = 'Swagatham_VAMS_Dashboard';
+
+        let jwtToken = null;
+        let pollInterval = null;
+
+        // --- UI ELEMENTS ---
+        const elEntered = document.getElementById('val-entered');
+        const elLeft = document.getElementById('val-left');
+        const elInside = document.getElementById('val-inside');
+        const elLog = document.getElementById('activity-log');
+        const elStatus = document.getElementById('connection-status');
+        const elUpdated = document.getElementById('last-updated');
+
+        // --- CORE FUNCTIONS ---
+
+        // 1. Get JWT Token
+        async function getToken() {
+            try {
+                const res = await fetch(`${API_BASE_URL}/api/v1/auth/token`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ api_key: API_KEY, client_name: CLIENT_NAME })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    jwtToken = data.data.token;
+                    setStatus('LIVE', 'live');
+                } else {
+                    throw new Error('Token generation failed');
+                }
+            } catch (err) {
+                console.error('Auth Error:', err);
+                setStatus('AUTH ERROR', 'error');
+            }
+        }
+
+        // 2. Fetch Footfall Data
+        async function fetchData() {
+            if (!jwtToken) await getToken();
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/api/v1/footfall`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${jwtToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                // Handle Token Expiry (401)
+                if (res.status === 401) {
+                    console.log('Token expired, refreshing...');
+                    await getToken();
+                    return fetchData(); // Retry
+                }
+
+                const data = await res.json();
+                
+                if (data.success) {
+                    updateDashboard(data.data);
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (err) {
+                console.error('Fetch Error:', err);
+                setStatus('CONNECTION ERROR', 'error');
+            }
+        }
+
+
+// 4. Reset Counts Function
+async function resetCounts() {
+    if (!confirm('⚠️ Are you sure you want to reset all footfall counts to ZERO? This cannot be undone.')) {
+        return;
+    }
+
+    try {
+        const res = await fetch(`${API_BASE_URL}/api/v1/footfall/reset`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        });
+        
+        const data = await res.json();
+        if (data.success) {
+            alert('✅ Counts reset successfully!');
+            await fetchData(); // Immediately refresh the dashboard
+        } else {
+            throw new Error(data.error);
+        }
+    } catch (err) {
+        console.error('Reset Error:', err);
+        alert('❌ Failed to reset counts. Check console for details.');
+    }
+}
+
+
+        // 3. Update UI
+        function updateDashboard(data) {
+            // Update Metrics
+            elEntered.innerText = data.live_counts.total_entered;
+            elLeft.innerText = data.live_counts.total_left;
+            elInside.innerText = data.live_counts.current_occupancy;
+
+            // Update Activity Log
+            elLog.innerHTML = '';
+            if (data.recent_events && data.recent_events.length > 0) {
+                data.recent_events.slice(0, 10).forEach(ev => {
+                    const row = document.createElement('tr');
+                    const isEnter = ev.direction === 'ENTER';
+                    row.innerHTML = `
+                        <td>${formatTime(ev.timestamp)}</td>
+                        <td><span class="tag ${isEnter ? 'tag-enter' : 'tag-leave'}">${ev.direction}</span></td>
+                        <td>#${ev.track_id}</td>
+                        <td style="color:var(--text-muted); font-size:0.85rem;">Gate Scan Verified</td>
+                    `;
+                    elLog.appendChild(row);
+                });
+            } else {
+                elLog.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No recent activity</td></tr>';
+            }
+
+            // Update Timestamp & Status
+            elUpdated.innerText = `Last updated: ${new Date().toLocaleTimeString()}`;
+            if(data.camera_info && data.camera_info.status === 'ACTIVE') {
+                setStatus('CAMERA LIVE', 'live');
+            }
+        }
+
+        // --- HELPERS ---
+        function setStatus(text, className) {
+            elStatus.innerText = text;
+            elStatus.className = `status-badge ${className}`;
+        }
+
+        function formatTime(isoString) {
+            if(!isoString) return '--:--:--';
+            const date = new Date(isoString);
+            return date.toLocaleTimeString('en-US', { hour12: false });
+        }
+
+        // --- INITIALIZATION ---
+        async function init() {
+            setStatus('CONNECTING...', '');
+            await getToken();
+            await fetchData();
+            
+            // Poll every 10 seconds
+            if (pollInterval) clearInterval(pollInterval);
+            pollInterval = setInterval(fetchData, 10000);
+        }
+
+        // Start the app
+        init();
+    </script>
+</body>
+</html>

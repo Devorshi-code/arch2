@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Vedaan People Counter</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { background:#111; color:white; font-family:sans-serif; margin:0; padding:20px; }
+    .view { display:none; }
+    .view.active { display:block; }
+    h1 { text-align:center; }
+    
+    .form-card { max-width:500px; margin:20px auto; background:#1a1a1a; padding:25px; border-radius:10px; border:2px solid #00ff00; }
+    .form-card label { display:block; margin:12px 0 5px; color:#aaa; font-size:0.9em; }
+    .form-card input { width:100%; padding:10px; background:#222; color:white; border:1px solid #444; border-radius:5px; font-size:1em; }
+    .form-card input:focus { outline:none; border-color:#00ff00; }
+    .btn { padding:12px 24px; margin:8px 4px; cursor:pointer; border:none; border-radius:6px; font-size:1em; font-weight:bold; }
+    .btn-primary { background:#00ff00; color:black; }
+    .btn-primary:hover { background:#00cc00; }
+    .btn-secondary { background:#333; color:white; border:2px solid #00ff00; }
+    .btn-danger { background:#ff4444; color:white; }
+    .btn:disabled { opacity:0.5; cursor:not-allowed; }
+    .row { display:flex; gap:10px; }
+    .row > div { flex:1; }
+    .status-msg { text-align:center; margin:10px; font-weight:bold; min-height:20px; }
+    .status-msg.error { color:#ff4444; }
+    .status-msg.success { color:#00ff00; }
+    .status-msg.info { color:#00aaff; }
+
+    #calib-stage { position:relative; max-width:900px; margin:20px auto; border:3px solid #ffff00; border-radius:8px; overflow:hidden; background:#000; cursor:crosshair; }
+    #calib-canvas { display:block; width:100%; height:auto; }
+    .obj-list { max-width:900px; margin:15px auto; background:#1a1a1a; border-radius:8px; padding:15px; max-height:250px; overflow-y:auto; }
+    .obj-item { padding:8px 12px; margin:4px 0; background:#222; border-radius:5px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; border:2px solid transparent; }
+    .obj-item:hover { background:#333; }
+    .obj-item.selected { border-color:#00ff00; background:#0a2a0a; }
+    .obj-item .name { font-weight:bold; color:#00ff00; }
+    .obj-item .pos { color:#aaa; font-family:monospace; }
+    .obj-item .conf { color:#888; font-size:0.85em; }
+    .calib-actions { text-align:center; margin:20px; }
+    .calib-hint { text-align:center; color:#ffff00; font-weight:bold; margin:10px; padding:10px; background:#2a2a00; border-radius:5px; }
+
+    #stage { position: relative; width: 80%; max-width: 800px; margin: 0 auto; border-radius: 8px; outline: 4px solid #00ff00; overflow: hidden; background:#000; }
+    #video-canvas { display:block; width:100%; height:auto; }
+    #overlay { position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; background:transparent; }
+    #counters { font-size:1.4em; margin:15px 0; text-align:center; }
+    .in { color:#00ff00; } .out { color:#ff5555; }
+    #log { width:80%; max-width:800px; margin:15px auto; text-align:left; background:#1a1a1a; border-radius:8px; padding:10px; max-height:220px; overflow-y:auto; font-family:monospace; }
+    .log-row { padding:4px 6px; border-bottom:1px solid #333; }
+    .ENTER { color:#00ff00; } .LEAVE { color:#ff5555; }
+    .live-header { text-align:center; margin-bottom:10px; }
+    .live-header .config-info { color:#888; font-size:0.9em; }
+  </style>
+</head>
+<body>
+  <h1>📹 Vedaan People Counter</h1>
+
+  <!-- VIEW 1: SETUP -->
+  <div id="view-setup" class="view active">
+    <div class="form-card">
+      <h2 style="text-align:center; margin-top:0;">🔧 Camera Configuration</h2>
+      <label>Camera IP Address</label>
+      <input type="text" id="cfg-ip" placeholder="192.168.0.186" value="192.168.0.186">
+      <div class="row">
+        <div><label>Port</label><input type="number" id="cfg-port" placeholder="554" value="554"></div>
+        <div><label>Channel</label><input type="number" id="cfg-channel" placeholder="1" value="1"></div>
+        <div><label>Subtype (0=Main, 1=Sub)</label><input type="number" id="cfg-subtype" placeholder="1" value="1"></div>
+      </div>
+      <label>Username</label>
+      <input type="text" id="cfg-user" placeholder="admin" value="admin">
+      <label>Password</label>
+      <input type="password" id="cfg-pass" placeholder="Enter password" value="SpooSpaa@560091">
+      <div style="text-align:center; margin-top:20px;">
+        <button class="btn btn-primary" id="btn-detect">🔍 Detect Objects & Calibrate</button>
+      </div>
+      <div id="setup-status" class="status-msg"></div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: CALIBRATION -->
+  <div id="view-calib" class="view">
+    <h2 style="text-align:center;">🎯 Select Reference Object for Counting Line</h2>
+    <p style="text-align:center; color:#aaa; max-width:700px; margin:0 auto 15px;">
+      Click a detected object below to place the yellow line at its location, OR <strong style="color:#ffff00;">click directly on the image</strong> to manually place the line.
+    </p>
+    <div id="calib-stage">
+      <canvas id="calib-canvas"></canvas>
+    </div>
+    <div id="manual-hint" class="calib-hint" style="display:none;">
+      💡 Click anywhere on the image above to place the counting line at that X position
+    </div>
+    <div class="obj-list" id="obj-list"></div>
+    <div class="calib-actions">
+      <button class="btn btn-secondary" id="btn-retry">🔄 Retry Detection</button>
+      <button class="btn btn-secondary" id="btn-back-setup">← Back to Setup</button>
+      <button class="btn btn-primary" id="btn-start-counting" disabled>▶ Start Counting</button>
+    </div>
+    <div id="calib-status" class="status-msg"></div>
+  </div>
+
+  <!-- VIEW 3: LIVE COUNTING -->
+  <div id="view-live" class="view">
+    <div class="live-header">
+      <div class="config-info" id="live-config-info"></div>
+      <button class="btn btn-danger" id="btn-stop" style="margin-top:10px;">⏹ Stop Counting</button>
+      <button class="btn btn-secondary" id="btn-reconfigure">⚙️ Reconfigure</button>
+    </div>
+    <div id="stage">
+      <canvas id="video-canvas" width="1280" height="720"></canvas>
+      <canvas id="overlay" width="1280" height="720"></canvas>
+    </div>
+    <div id="counters">
+      <span class="in">🟢 Entered: <span id="enter">0</span></span> | 
+      <span class="out">🔴 Left: <span id="leave">0</span></span>
+    </div>
+    <div id="log"></div>
+  </div>
+
+  <script src="https://jsmpeg.com/jsmpeg.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    let cameraConfig = {};
+    let selectedLineX = null;
+    let detectedObjects = [];
+    let calibFrame = null;
+    let calibWidth = 1280, calibHeight = 720;
+    let player = null;
+
+    function showView(name) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(`view-${name}`).classList.add('active');
+    }
+
+    // SETUP PHASE
+    document.getElementById('btn-detect').addEventListener('click', async () => {
+      const statusEl = document.getElementById('setup-status');
+      statusEl.className = 'status-msg info';
+      statusEl.innerText = '⏳ Connecting to camera and detecting objects...';
+      
+      cameraConfig = {
+        ip: document.getElementById('cfg-ip').value.trim(),
+        port: parseInt(document.getElementById('cfg-port').value) || 554,
+        channel: parseInt(document.getElementById('cfg-channel').value) || 1,
+        subtype: parseInt(document.getElementById('cfg-subtype').value) ?? 1,
+        username: document.getElementById('cfg-user').value.trim(),
+        password: document.getElementById('cfg-pass').value
+      };
+
+      if (!cameraConfig.ip) {
+        statusEl.className = 'status-msg error';
+        statusEl.innerText = '❌ Please enter camera IP address';
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/setup/detect', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(cameraConfig)
+        });
+        const data = await res.json();
+        
+        if (data.error) throw new Error(data.error);
+        
+        detectedObjects = data.objects || [];
+        calibFrame = data.frame;
+        calibWidth = data.width || 1280;
+        calibHeight = data.height || 720;
+        
+        renderCalibration();
+        showView('calib');
+      } catch(e) {
+        statusEl.className = 'status-msg error';
+        statusEl.innerText = '❌ ' + e.message;
+      }
+    });
+
+    // CALIBRATION PHASE
+    function renderCalibration() {
+      const canvas = document.getElementById('calib-canvas');
+      canvas.width = calibWidth;
+      canvas.height = calibHeight;
+      const ctx = canvas.getContext('2d');
+      
+      const img = new Image();
+      img.onload = () => ctx.drawImage(img, 0, 0, calibWidth, calibHeight);
+      img.src = 'data:image/jpeg;base64,' + calibFrame;
+      
+      // Draw detected object boxes
+      detectedObjects.forEach((obj, idx) => {
+        const [x1, y1, x2, y2] = obj.bbox;
+        ctx.strokeStyle = '#00ff00';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x1, y1, x2-x1, y2-y1);
+        ctx.fillStyle = '#00ff00';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.fillText(`${idx+1}. ${obj.class_name} (${Math.round(obj.confidence*100)}%)`, x1, Math.max(20, y1-8));
+      });
+      
+      // Render object list
+      const listEl = document.getElementById('obj-list');
+      listEl.innerHTML = '';
+      
+      if (detectedObjects.length === 0) {
+        listEl.innerHTML = '<p style="text-align:center; color:#ffaa00; padding:20px;">⚠️ No objects detected. You can still manually click on the image above to place the counting line!</p>';
+        document.getElementById('manual-hint').style.display = 'block';
+      } else {
+        document.getElementById('manual-hint').style.display = 'none';
+        detectedObjects.forEach((obj, idx) => {
+          const div = document.createElement('div');
+          div.className = 'obj-item';
+          div.innerHTML = `
+            <span class="name">#${idx+1} ${obj.class_name}</span>
+            <span class="pos">x=${obj.center_x}, y=${obj.center_y}</span>
+            <span class="conf">${Math.round(obj.confidence*100)}% conf</span>
+          `;
+          div.addEventListener('click', () => selectObject(idx, div));
+          listEl.appendChild(div);
+        });
+      }
+      
+      // MANUAL CLICK HANDLER - click anywhere on image to place line
+      canvas.onclick = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = calibWidth / rect.width;
+        const clickX = Math.floor((e.clientX - rect.left) * scaleX);
+        selectedLineX = clickX;
+        document.getElementById('btn-start-counting').disabled = false;
+        document.getElementById('calib-status').className = 'status-msg success';
+        document.getElementById('calib-status').innerText = `✅ Line will be placed at X=${selectedLineX} (manual selection)`;
+        document.querySelectorAll('.obj-item').forEach(el => el.classList.remove('selected'));
+        drawLinePreview(clickX);
+      };
+    }
+
+    function drawLinePreview(lineX) {
+      const canvas = document.getElementById('calib-canvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      img.onload = () => {
+        ctx.drawImage(img, 0, 0, calibWidth, calibHeight);
+        detectedObjects.forEach((obj, i) => {
+          const [x1, y1, x2, y2] = obj.bbox;
+          ctx.strokeStyle = '#00ff00';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(x1, y1, x2-x1, y2-y1);
+        });
+        ctx.strokeStyle = '#ffff00';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([15, 10]);
+        ctx.beginPath();
+        ctx.moveTo(lineX, 0);
+        ctx.lineTo(lineX, calibHeight);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#ffff00';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillText('COUNTING LINE', lineX - 70, 30);
+      };
+      img.src = 'data:image/jpeg;base64,' + calibFrame;
+    }
+
+    function selectObject(idx, el) {
+      document.querySelectorAll('.obj-item').forEach(e => e.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedLineX = detectedObjects[idx].center_x;
+      document.getElementById('btn-start-counting').disabled = false;
+      document.getElementById('calib-status').className = 'status-msg success';
+      document.getElementById('calib-status').innerText = `✅ Line will be placed at X=${selectedLineX} (center of ${detectedObjects[idx].class_name})`;
+      drawLinePreview(selectedLineX);
+    }
+
+    document.getElementById('btn-retry').addEventListener('click', async () => {
+      const statusEl = document.getElementById('calib-status');
+      statusEl.className = 'status-msg info';
+      statusEl.innerText = '⏳ Retrying detection...';
+      document.getElementById('btn-start-counting').disabled = true;
+      
+      try {
+        const res = await fetch('/api/setup/detect', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(cameraConfig)
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        detectedObjects = data.objects || [];
+        calibFrame = data.frame;
+        calibWidth = data.width || 1280;
+        calibHeight = data.height || 720;
+        renderCalibration();
+        statusEl.className = 'status-msg success';
+        statusEl.innerText = `✅ Detection complete. Found ${detectedObjects.length} objects. Click an object or click on the image.`;
+      } catch(e) {
+        statusEl.className = 'status-msg error';
+        statusEl.innerText = '❌ ' + e.message;
+      }
+    });
+
+    document.getElementById('btn-back-setup').addEventListener('click', () => showView('setup'));
+
+    document.getElementById('btn-start-counting').addEventListener('click', async () => {
+      const statusEl = document.getElementById('calib-status');
+      statusEl.className = 'status-msg info';
+      statusEl.innerText = '⏳ Starting video stream and counting worker...';
+      document.getElementById('btn-start-counting').disabled = true;
+      
+      try {
+        const res = await fetch('/api/setup/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ camera: cameraConfig, line_x: selectedLineX })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        initLiveView(data.config);
+        showView('live');
+      } catch(e) {
+        statusEl.className = 'status-msg error';
+        statusEl.innerText = '❌ ' + e.message;
+        document.getElementById('btn-start-counting').disabled = false;
+      }
+    });
+
+    // LIVE PHASE
+    function initLiveView(config) {
+      document.getElementById('live-config-info').innerText = 
+        `Camera: ${config.camera.ip} | Line X: ${config.line_x} | RTSP: ${config.rtsp.substring(0, 40)}...`;
+      
+      const canvas = document.getElementById('video-canvas');
+      const overlay = document.getElementById('overlay');
+      const octx = overlay.getContext('2d');
+      const LINE_X = config.line_x;
+      
+      let target = {}, shown = {};
+      
+      function draw() {
+        octx.clearRect(0, 0, 1280, 720);
+        octx.lineWidth = 4; octx.setLineDash([15, 10]);
+        octx.strokeStyle = '#ffff00'; 
+        octx.beginPath(); octx.moveTo(LINE_X, 0); octx.lineTo(LINE_X, 720); octx.stroke();
+        octx.setLineDash([]);
+        octx.font = 'bold 24px sans-serif';
+        octx.fillStyle = '#ffff00'; 
+        octx.fillText('COUNTING LINE', LINE_X - 70, 30);
+
+        octx.strokeStyle = '#00ff00'; octx.lineWidth = 3; octx.fillStyle = '#00ff00'; octx.font = 'bold 22px sans-serif';
+        for (const id in target) {
+          const t = target[id];
+          if (!t.x1 || !t.y1) continue;
+          if (!shown[id]) shown[id] = { x1:t.x1, y1:t.y1, x2:t.x2, y2:t.y2 };
+          const s = shown[id], k = 0.4;
+          s.x1 += (t.x1 - s.x1) * k; s.y1 += (t.y1 - s.y1) * k;
+          s.x2 += (t.x2 - s.x2) * k; s.y2 += (t.y2 - s.y2) * k;
+          octx.strokeRect(s.x1, s.y1, s.x2 - s.x1, s.y2 - s.y1);
+          octx.fillText('ID ' + id, s.x1 + 4, Math.max(24, s.y1 - 8));
+        }
+        for (const id in shown) if (!(id in target)) delete shown[id];
+        requestAnimationFrame(draw);
+      }
+      draw();
+
+      if (player) { try { player.destroy(); } catch(e) {} }
+      player = new JSMpeg.Player('ws://127.0.0.1:9999', {
+        canvas, autoplay: true, audio: true, loop: false, pauseWhenHidden: false,
+        videoBufferSize: 1024 * 1024 * 2, chunkSize: 65536
+      });
+
+      const socket = io('http://localhost:3000');
+      socket.on('boxes', (list) => { 
+        target = {}; 
+        if(list) list.forEach(b => { if(b.id && b.x1) target[b.id] = {x1:b.x1, y1:b.y1, x2:b.x2, y2:b.y2}; }); 
+      });
+      socket.on('count_event', addLog);
+      socket.on('totals', (t) => { document.getElementById('enter').innerText = t.enter; document.getElementById('leave').innerText = t.leave; });
+      socket.on('init', (d) => { 
+        document.getElementById('enter').innerText = d.enter; 
+        document.getElementById('leave').innerText = d.leave; 
+        document.getElementById('log').innerHTML = '';
+        d.events.slice().reverse().forEach(addLog); 
+      });
+      socket.on('count_reset', () => {
+        document.getElementById('enter').innerText = 0;
+        document.getElementById('leave').innerText = 0;
+        document.getElementById('log').innerHTML = '';
+      });
+      socket.on('worker_stopped', () => {
+        alert('Counting worker stopped.');
+        showView('setup');
+      });
+    }
+
+    function addLog(ev) {
+      const logEl = document.getElementById('log');
+      const row = document.createElement('div');
+      row.className = 'log-row ' + ev.direction;
+      row.innerHTML = `${ev.direction === 'ENTER' ? '🟢' : '🔴'} ${ev.direction} | ${ev.timestamp} | track ${ev.track_id}`;
+      logEl.prepend(row);
+      while (logEl.children.length > 50) logEl.removeChild(logEl.lastChild);
+    }
+
+    document.getElementById('btn-stop').addEventListener('click', async () => {
+      await fetch('/api/setup/stop', { method: 'POST' });
+      if (player) { try { player.destroy(); } catch(e) {} player = null; }
+      showView('setup');
+    });
+
+    document.getElementById('btn-reconfigure').addEventListener('click', async () => {
+      await fetch('/api/setup/stop', { method: 'POST' });
+      if (player) { try { player.destroy(); } catch(e) {} player = null; }
+      showView('setup');
+    });
+  </script>
+</body>
+</html>
