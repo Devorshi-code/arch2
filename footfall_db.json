@@ -1,565 +1,82 @@
 {
   "live_counts": {
-    "total_entered": 28,
-    "total_left": 31,
-    "current_occupancy": 8
+    "total_entered": 3,
+    "total_left": 3,
+    "current_occupancy": 2,
+    "live_head_count": 1
   },
   "recent_events": [
     {
-      "direction": "LEAVE",
-      "track_id": 1732,
-      "timestamp": "2026-12-24 12:10:42",
-      "bbox": [
-        500,
-        373,
-        619,
-        604
-      ]
-    },
-    {
       "direction": "ENTER",
-      "track_id": 1701,
-      "timestamp": "2026-12-24 12:10:22",
+      "track_id": 328,
+      "timestamp": "2026-12-26 15:41:47",
       "bbox": [
-        559,
-        290,
-        630,
-        479
-      ]
-    },
-    {
-      "direction": "LEAVE",
-      "track_id": 1701,
-      "timestamp": "2026-12-24 12:10:19",
-      "bbox": [
-        538,
-        312,
-        631,
-        564
-      ]
-    },
-    {
-      "direction": "ENTER",
-      "track_id": 1701,
-      "timestamp": "2026-12-24 12:10:13",
-      "bbox": [
-        541,
-        314,
-        635,
-        564
-      ]
-    },
-    {
-      "direction": "LEAVE",
-      "track_id": 1701,
-      "timestamp": "2026-12-24 12:09:56",
-      "bbox": [
-        539,
-        331,
-        631,
-        586
-      ]
-    },
-    {
-      "direction": "ENTER",
-      "track_id": 1701,
-      "timestamp": "2026-12-24 12:09:52",
-      "bbox": [
-        544,
-        328,
-        644,
-        590
-      ]
-    },
-    {
-      "direction": "LEAVE",
-      "track_id": 1701,
-      "timestamp": "2026-12-24 12:09:42",
-      "bbox": [
-        502,
-        339,
-        647,
-        600
-      ]
-    },
-    {
-      "direction": "ENTER",
-      "track_id": 1660,
-      "timestamp": "2026-12-24 12:07:12",
-      "bbox": [
-        570,
-        157,
-        631,
-        292
-      ]
-    },
-    {
-      "direction": "LEAVE",
-      "track_id": 1620,
-      "timestamp": "2026-12-24 12:05:10",
-      "bbox": [
-        543,
-        159,
-        600,
-        297
-      ]
-    },
-    {
-      "direction": "ENTER",
-      "track_id": 1559,
-      "timestamp": "2026-12-24 12:00:35",
-      "bbox": [
-        574,
-        148,
-        621,
-        277
-      ]
-    },
-    {
-      "direction": "ENTER",
-      "track_id": 1544,
-      "timestamp": "2026-12-24 12:00:33",
-      "bbox": [
-        560,
-        175,
-        631,
-        327
-      ]
-    },
-    {
-      "direction": "ENTER",
-      "track_id": 1463,
-      "timestamp": "2026-12-24 12:00:24",
-      "bbox": [
-        546,
-        480,
-        677,
-        720
-      ]
-    },
-    {
-      "direction": "ENTER",
-      "track_id": 1500,
-      "timestamp": "2026-12-24 11:59:28",
-      "bbox": [
-        578,
-        150,
-        625,
-        270
-      ]
-    },
-    {
-      "direction": "LEAVE",
-      "track_id": 1424,
-      "timestamp": "2026-12-24 11:58:05",
-      "bbox": [
-        534,
-        284,
-        619,
-        519
-      ]
-    },
-    {
-      "direction": "LEAVE",
-      "track_id": 1430,
-      "timestamp": "2026-12-24 11:58:03",
-      "bbox": [
-        535,
-        228,
-        610,
-        432
-      ]
-    },
-    {
-      "direction": "ENTER",
-      "track_id": 1392,
-      "timestamp": "2026-12-24 11:56:44",
-      "bbox": [
-        520,
-        272,
-        685,
-        531
-      ]
-    },
-    {
-      "direction": "ENTER",
-      "track_id": 1344,
-      "timestamp": "2026-12-24 11:53:16",
-      "bbox": [
-        568,
-        135,
-        610,
-        251
-      ]
-    },
-    {
-      "direction": "ENTER",
-      "track_id": 1332,
-      "timestamp": "2026-12-24 11:53:11",
-      "bbox": [
-        574,
-        139,
-        621,
-        254
-      ]
-    },
-    {
-      "direction": "ENTER",
-      "track_id": 1235,
-      "timestamp": "2026-12-24 11:48:29",
-      "bbox": [
-        526,
-        282,
-        707,
-        545
-      ]
-    },
-    {
-      "direction": "LEAVE",
-      "track_id": 1192,
-      "timestamp": "2026-12-24 11:46:40",
-      "bbox": [
-        520,
-        297,
+        577,
+        176,
         633,
-        555
+        309
       ]
     },
     {
       "direction": "LEAVE",
-      "track_id": 1180,
-      "timestamp": "2026-12-24 11:45:06",
+      "track_id": 302,
+      "timestamp": "2026-12-26 15:39:53",
       "bbox": [
-        550,
-        190,
-        616,
-        362
-      ]
-    },
-    {
-      "direction": "ENTER",
-      "track_id": 1085,
-      "timestamp": "2026-12-24 11:38:43",
-      "bbox": [
-        562,
-        159,
-        618,
-        268
+        557,
+        320,
+        634,
+        526
       ]
     },
     {
       "direction": "LEAVE",
-      "track_id": 1085,
-      "timestamp": "2026-12-24 11:38:37",
+      "track_id": 300,
+      "timestamp": "2026-12-26 15:39:52",
       "bbox": [
-        477,
-        278,
-        652,
-        500
+        558,
+        263,
+        625,
+        455
       ]
     },
     {
       "direction": "ENTER",
-      "track_id": 980,
-      "timestamp": "2026-12-24 11:36:21",
-      "bbox": [
-        535,
-        368,
-        660,
-        648
-      ]
-    },
-    {
-      "direction": "LEAVE",
-      "track_id": 949,
-      "timestamp": "2026-12-24 11:35:01",
-      "bbox": [
-        431,
-        423,
-        678,
-        718
-      ]
-    },
-    {
-      "direction": "ENTER",
-      "track_id": 924,
-      "timestamp": "2026-12-24 11:33:00",
-      "bbox": [
-        562,
-        162,
-        630,
-        303
-      ]
-    },
-    {
-      "direction": "ENTER",
-      "track_id": 866,
-      "timestamp": "2026-12-24 11:29:52",
-      "bbox": [
-        565,
-        179,
-        628,
-        324
-      ]
-    },
-    {
-      "direction": "ENTER",
-      "track_id": 793,
-      "timestamp": "2026-12-24 11:23:13",
-      "bbox": [
-        560,
-        150,
-        616,
-        286
-      ]
-    },
-    {
-      "direction": "ENTER",
-      "track_id": 777,
-      "timestamp": "2026-12-24 11:20:48",
-      "bbox": [
-        572,
-        144,
-        623,
-        267
-      ]
-    },
-    {
-      "direction": "LEAVE",
-      "track_id": 727,
-      "timestamp": "2026-12-24 11:19:28",
-      "bbox": [
-        537,
-        294,
-        629,
-        553
-      ]
-    },
-    {
-      "direction": "ENTER",
-      "track_id": 617,
-      "timestamp": "2026-12-24 11:16:56",
-      "bbox": [
-        579,
-        151,
-        621,
-        267
-      ]
-    },
-    {
-      "direction": "ENTER",
-      "track_id": 609,
-      "timestamp": "2026-12-24 11:16:54",
+      "track_id": 86,
+      "timestamp": "2026-12-26 15:30:58",
       "bbox": [
         559,
-        197,
-        630,
-        357
-      ]
-    },
-    {
-      "direction": "LEAVE",
-      "track_id": 603,
-      "timestamp": "2026-12-24 11:16:49",
-      "bbox": [
-        520,
-        225,
-        607,
-        440
+        276,
+        655,
+        454
       ]
     },
     {
       "direction": "ENTER",
-      "track_id": 587,
-      "timestamp": "2026-12-24 11:14:35",
-      "bbox": [
-        569,
-        196,
-        667,
-        406
-      ]
-    },
-    {
-      "direction": "LEAVE",
-      "track_id": 549,
-      "timestamp": "2026-12-24 11:11:12",
-      "bbox": [
-        530,
-        234,
-        623,
-        464
-      ]
-    },
-    {
-      "direction": "ENTER",
-      "track_id": 543,
-      "timestamp": "2026-12-24 11:10:33",
-      "bbox": [
-        518,
-        279,
-        689,
-        561
-      ]
-    },
-    {
-      "direction": "LEAVE",
-      "track_id": 484,
-      "timestamp": "2026-12-24 11:08:49",
-      "bbox": [
-        486,
-        545,
-        648,
-        718
-      ]
-    },
-    {
-      "direction": "LEAVE",
-      "track_id": 438,
-      "timestamp": "2026-12-24 11:07:37",
-      "bbox": [
-        442,
-        550,
-        683,
-        718
-      ]
-    },
-    {
-      "direction": "ENTER",
-      "track_id": 419,
-      "timestamp": "2026-12-24 11:06:44",
-      "bbox": [
-        554,
-        188,
-        619,
-        367
-      ]
-    },
-    {
-      "direction": "LEAVE",
-      "track_id": 405,
-      "timestamp": "2026-12-24 11:06:04",
-      "bbox": [
-        547,
-        148,
-        611,
-        267
-      ]
-    },
-    {
-      "direction": "ENTER",
-      "track_id": 249,
-      "timestamp": "2026-12-24 11:05:56",
-      "bbox": [
-        565,
-        343,
-        682,
-        581
-      ]
-    },
-    {
-      "direction": "LEAVE",
-      "track_id": 388,
-      "timestamp": "2026-12-24 11:05:49",
-      "bbox": [
-        436,
-        142,
-        476,
-        241
-      ]
-    },
-    {
-      "direction": "LEAVE",
-      "track_id": 271,
-      "timestamp": "2026-12-24 11:04:33",
+      "track_id": 63,
+      "timestamp": "2026-12-26 15:30:06",
       "bbox": [
         537,
-        234,
-        630,
-        432
+        365,
+        685,
+        665
       ]
     },
     {
       "direction": "LEAVE",
-      "track_id": 249,
-      "timestamp": "2026-12-24 11:04:00",
+      "track_id": 63,
+      "timestamp": "2026-12-26 15:30:02",
       "bbox": [
-        533,
-        245,
-        623,
-        437
-      ]
-    },
-    {
-      "direction": "LEAVE",
-      "track_id": 248,
-      "timestamp": "2026-12-24 11:03:06",
-      "bbox": [
-        518,
-        259,
-        617,
-        421
-      ]
-    },
-    {
-      "direction": "ENTER",
-      "track_id": 170,
-      "timestamp": "2026-12-24 11:01:56",
-      "bbox": [
-        555,
-        140,
-        623,
-        262
-      ]
-    },
-    {
-      "direction": "LEAVE",
-      "track_id": 157,
-      "timestamp": "2026-12-24 11:01:08",
-      "bbox": [
-        519,
-        301,
-        639,
-        514
-      ]
-    },
-    {
-      "direction": "LEAVE",
-      "track_id": 150,
-      "timestamp": "2026-12-24 11:00:57",
-      "bbox": [
-        546,
-        138,
-        608,
-        260
-      ]
-    },
-    {
-      "direction": "LEAVE",
-      "track_id": 124,
-      "timestamp": "2026-12-24 11:00:09",
-      "bbox": [
-        522,
-        339,
-        637,
-        632
-      ]
-    },
-    {
-      "direction": "LEAVE",
-      "track_id": 95,
-      "timestamp": "2026-12-24 10:59:26",
-      "bbox": [
-        516,
-        372,
-        636,
-        654
+        491,
+        437,
+        699,
+        718
       ]
     }
   ],
   "camera_info": {
     "status": "ACTIVE",
-    "ip": "[REDACTED]",
-    "line_x": 586
+    "ip": "192.168.0.186",
+    "line_x": 602
   },
-  "last_updated": "2026-12-24T06:40:42.673Z"
+  "last_updated": "2026-12-26T10:11:47.832Z"
 }

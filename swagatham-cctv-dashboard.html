@@ -136,6 +136,10 @@
                 <h3>Currently Inside</h3>
                 <p class="metric-value val-inside" id="val-inside">--</p>
             </div>
+               <div class="metric-card">
+       <h3>Live Head Count (In Frame)</h3>
+       <p class="metric-value" id="val-headcount" style="color: #00aaff;">--</p>
+   </div>
         </div>
 
         <!-- Recent Activity -->
@@ -166,7 +170,7 @@
 
     <script>
         // --- CONFIGURATION ---
-        const API_BASE_URL = 'https://offset-spelling-fluid-caribbean.trycloudflare.com';
+        const API_BASE_URL = 'https://lamps-rider-exchange-sizes.trycloudflare.com';
         const API_KEY = 'VedaanCounter2027_SecureKey';
         const CLIENT_NAME = 'Swagatham_VAMS_Dashboard';
 
@@ -270,6 +274,7 @@ async function resetCounts() {
             elEntered.innerText = data.live_counts.total_entered;
             elLeft.innerText = data.live_counts.total_left;
             elInside.innerText = data.live_counts.current_occupancy;
+       document.getElementById('val-headcount').innerText = data.live_counts.live_head_count || 0;
 
             // Update Activity Log
             elLog.innerHTML = '';

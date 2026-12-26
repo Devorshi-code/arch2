@@ -107,10 +107,11 @@
       <canvas id="video-canvas" width="1280" height="720"></canvas>
       <canvas id="overlay" width="1280" height="720"></canvas>
     </div>
-    <div id="counters">
-      <span class="in">🟢 Entered: <span id="enter">0</span></span> | 
-      <span class="out">🔴 Left: <span id="leave">0</span></span>
-    </div>
+     <div id="counters">
+     <span class="in">🟢 Entered: <span id="enter">0</span></span> | 
+     <span class="out">🔴 Left: <span id="leave">0</span></span> |
+     <span style="color:#00aaff;">👁️ Live Head Count: <span id="live-head-count">0</span></span>
+   </div>
     <div id="log"></div>
   </div>
 
@@ -386,6 +387,11 @@
         alert('Counting worker stopped.');
         showView('setup');
       });
+
+         socket.on('live_head_count', (count) => { 
+       document.getElementById('live-head-count').innerText = count; 
+   });
+         
     }
 
     function addLog(ev) {

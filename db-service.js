@@ -24,7 +24,7 @@ app.use((req, res, next) => {
 // --- DATABASE INITIALIZATION ---
 if (!fs.existsSync(DB_FILE)) {
     const initialData = {
-        live_counts: { total_entered: 0, total_left: 0, current_occupancy: 0 },
+        live_counts: { total_entered: 0, total_left: 0, current_occupancy: 0, live_head_count: 0 },
         recent_events: [],
         camera_info: { status: 'INACTIVE', ip: 'N/A', line_x: 0 },
         last_updated: null
@@ -80,17 +80,18 @@ app.post('/api/v1/auth/token', (req, res) => {
     });
 });
 
-// ✅ FIXED: Added /v1/ to the route
+
+
+
 app.put('/api/v1/footfall', (req, res) => {
     const { direction, track_id, timestamp, bbox, camera_info } = req.body;
     const db = readDB();
 
+    // ✅ ONLY update the raw totals. Do NOT touch occupancy here.
     if (direction === 'ENTER') {
         db.live_counts.total_entered += 1;
-        db.live_counts.current_occupancy += 1;
     } else if (direction === 'LEAVE') {
         db.live_counts.total_left += 1;
-        db.live_counts.current_occupancy = Math.max(0, db.live_counts.current_occupancy - 1);
     }
 
     if (camera_info) {
@@ -107,9 +108,15 @@ app.put('/api/v1/footfall', (req, res) => {
     res.json({ success: true, message: 'Database updated', counts: db.live_counts });
 });
 
-// ✅ FIXED: Added /v1/ to the route
+
+
+
 app.get('/api/v1/footfall', authenticateJWT, (req, res) => {
     const db = readDB();
+    
+    // ✅ CALCULATE OCCUPANCY ON THE FLY
+    db.live_counts.current_occupancy = Math.max(0, db.live_counts.total_entered - db.live_counts.total_left);
+    
     res.json({
         success: true,
         timestamp: new Date().toISOString(),
@@ -117,15 +124,20 @@ app.get('/api/v1/footfall', authenticateJWT, (req, res) => {
     });
 });
 
-// ✅ FIXED: Added /v1/ to the route
+
 app.get('/api/v1/footfall/summary', authenticateJWT, (req, res) => {
     const db = readDB();
+    
+    // ✅ CALCULATE OCCUPANCY ON THE FLY
+    const calculatedOccupancy = Math.max(0, db.live_counts.total_entered - db.live_counts.total_left);
+
     res.json({
         success: true,
         data: {
             entered: db.live_counts.total_entered,
             left: db.live_counts.total_left,
-            occupancy: db.live_counts.current_occupancy,
+            occupancy: calculatedOccupancy, // ✅ Send the mathematically correct number
+            live_head_count: db.live_counts.live_head_count || 0,
             camera_active: db.camera_info.status === 'ACTIVE',
             last_updated: db.last_updated
         }
@@ -148,6 +160,22 @@ app.post('/api/v1/footfall/reset', (req, res) => {
     console.log('🔄 Database counts reset to zero!');
     res.json({ success: true, message: 'Counts reset successfully' });
 });
+
+
+
+/**
+ * PUT /api/v1/headcount
+ * Receives the live head count from server.js (Throttled)
+ */
+app.put('/api/v1/headcount', (req, res) => {
+    const { count } = req.body;
+    const db = readDB();
+    db.live_counts.live_head_count = count;
+    writeDB(db);
+    res.json({ success: true });
+});
+
+
 
 
 

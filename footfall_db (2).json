@@ -1,0 +1,49 @@
+{
+  "live_counts": {
+    "total_entered": 2,
+    "total_left": 1,
+    "current_occupancy": 1,
+    "live_head_count": 2
+  },
+  "recent_events": [
+    {
+      "direction": "LEAVE",
+      "track_id": 176,
+      "timestamp": "2026-12-26 15:15:38",
+      "bbox": [
+        461,
+        647,
+        553,
+        720
+      ]
+    },
+    {
+      "direction": "ENTER",
+      "track_id": 134,
+      "timestamp": "2026-12-26 15:15:10",
+      "bbox": [
+        469,
+        239,
+        561,
+        424
+      ]
+    },
+    {
+      "direction": "ENTER",
+      "track_id": 135,
+      "timestamp": "2026-12-26 15:15:09",
+      "bbox": [
+        458,
+        306,
+        599,
+        547
+      ]
+    }
+  ],
+  "camera_info": {
+    "status": "ACTIVE",
+    "ip": "192.168.0.186",
+    "line_x": 510
+  },
+  "last_updated": "2026-12-26T09:45:38.962Z"
+}

@@ -136,10 +136,49 @@ app.post('/api/count', async (req, res) => {
   res.json({ ok: true });
 });
 
+
+
+
+
+
+// --- BOUNDING BOXES & LIVE HEAD COUNT ---
+let lastHeadCount = -1;
+let headCountTimer = null;
+
 app.post('/api/boxes', (req, res) => {
-  io.emit('boxes', req.body.boxes || []);
+  const boxes = req.body.boxes || [];
+  
+  // 🎯 THE MAGIC NUMBER: Total people currently visible in the frame
+  const currentHeadCount = boxes.length; 
+
+  // 1. Instant update for Local UI (localhost:3000) via WebSockets
+  io.emit('boxes', boxes);
+  io.emit('live_head_count', currentHeadCount);
+
+  // 2. Throttled update for Remote DB (Swagatham) to prevent database spam
+  // We only update the DB if the count changes, and at most once per second.
+  if (currentHeadCount !== lastHeadCount) {
+      lastHeadCount = currentHeadCount;
+      
+      clearTimeout(headCountTimer);
+      headCountTimer = setTimeout(() => {
+          fetch('http://localhost:3001/api/v1/headcount', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ count: currentHeadCount })
+          }).catch(err => console.error('DB Headcount sync failed:', err));
+      }, 1000); // Updates the DB at most once every 1000ms (1 second)
+  }
+
   res.json({ ok: true });
 });
+
+
+
+
+
+
+
 
 // --- HEALTH CHECK ---
 app.get('/api/health', (req, res) => {
